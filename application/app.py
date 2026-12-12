@@ -847,7 +847,7 @@ def dp_photo():
     if request.method == 'GET':
         try:
             doc = config_col.find_one({'_id': 'dp_photo'}) if config_col else None
-            photo = doc.get('data') if doc else None
+            photo = doc.get('data') or doc.get('photo') if doc else None
         except Exception as e:
             logger.error(f"dp_photo GET error: {e}")
             photo = None
@@ -866,7 +866,7 @@ def dp_photo():
     photo_data = data.get('photo', '').strip()
     if not photo_data.startswith('data:image/'):
         return jsonify({'error': 'Invalid image data'}), 400
-    config_col.update_one({'_id': 'dp_photo'}, {'$set': {'data': photo_data}}, upsert=True)
+    config_col.update_one({'_id': 'dp_photo'}, {'$set': {'photo': photo_data, 'data': photo_data}}, upsert=True)
     r = make_response(jsonify({'status': 'updated'}))
     r.headers['Access-Control-Allow-Origin'] = '*'
     return r
