@@ -1501,7 +1501,7 @@
           document.getElementById('profile').style.display = show ? '' : 'none';
           document.getElementById('arc').style.display    = show ? '' : 'none';
           if (photoData.photo) {
-            document.getElementById('profile').style.backgroundImage = 'url(' + photoData.photo + ')';
+            document.getElementById('profile-img').src = photoData.photo;
           }
         } catch (e) {}
       })();
