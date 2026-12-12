@@ -125,15 +125,8 @@ def require_password(data):
     return (data or {}).get('password') == get_password_value()
 
 # ============ CORS ============
-ALLOWED_ORIGINS = [
-    "https://abhinavpanwar.netlify.app",
-    "http://127.0.0.1:5501",
-    "http://localhost:5501"
-]
-
 CORS(app, resources={r"/*": {
-    "origins": ALLOWED_ORIGINS,
-    "supports_credentials": True,
+    "origins": "*",
     "allow_headers": ["Content-Type"],
     "methods": ["GET", "POST", "OPTIONS", "HEAD"],
     "max_age": 600

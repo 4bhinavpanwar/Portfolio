@@ -1521,13 +1521,13 @@
             document.getElementById('arc').style.display    = show ? '' : 'none';
             if (photoData.photo) {
               document.getElementById('profile').style.backgroundImage = 'url(' + photoData.photo + ')';
-              return true;
             }
-          } catch (e) {}
-          return false;
+          } catch (e) {
+            // server cold start — retry once after 6s
+            setTimeout(loadDP, 6000);
+          }
         }
-        const ok = await loadDP();
-        if (!ok) setTimeout(loadDP, 5000);
+        loadDP();
       })();
     </script>
   </body>
