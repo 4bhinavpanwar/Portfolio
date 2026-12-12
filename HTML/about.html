@@ -643,7 +643,10 @@
               }
             }
           });
-          if (pendingPlay) { _loadAndPlay(pendingPlay.videoId, pendingPlay.idx); pendingPlay = null; }
+          if (pendingPlay) {
+            // don't force-play here — let tryAutoplay handle it on first interaction
+            pendingPlay = null;
+          }
         };
 
         function _loadAndPlay(videoId, idx) {
@@ -815,6 +818,23 @@
           setTimeout(() => { t.style.opacity = '0'; }, 3000);
         }
 
+        // ── autoplay on first user interaction ───────────────────
+        let autoplayDone = false;
+        function tryAutoplay() {
+          if (autoplayDone || isPlaying) return;
+          autoplayDone = true;
+          ['click','scroll','keydown','touchstart','mousemove'].forEach(ev =>
+            document.removeEventListener(ev, tryAutoplay)
+          );
+          if (songs.length && !isPlaying) {
+            window.playSong(0);
+            showToast(songs[0].title);
+          }
+        }
+        ['click','scroll','keydown','touchstart','mousemove'].forEach(ev =>
+          document.addEventListener(ev, tryAutoplay, { once: false, passive: true })
+        );
+
         // ── init ──────────────────────────────────────────────────
         (async function init() {
           try {
@@ -823,8 +843,16 @@
             songs = (data.songs || []).sort((a, b) => b.votes - a.votes);
             if (songs.length) {
               updateNowPlaying(songs[0]);
-              window.playSong(0);
-              showToast(songs[0].title);
+              // try direct autoplay first; fallback to interaction trigger
+              if (ytReady && ytPlayer) {
+                try {
+                  _loadAndPlay(songs[0].youtube_id, 0);
+                  showToast(songs[0].title);
+                  autoplayDone = true;
+                } catch (e) {}
+              } else {
+                pendingPlay = { videoId: songs[0].youtube_id, idx: 0 };
+              }
             }
           } catch (e) {}
         })();
