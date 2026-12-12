@@ -840,13 +840,9 @@ def delete_song():
 
 @app.route('/api/dp/photo', methods=['GET', 'POST', 'OPTIONS'])
 def dp_photo():
-    origin = request.headers.get('Origin', '')
-    allowed = ['https://abhinavpanwar.netlify.app', 'http://127.0.0.1:5501', 'http://localhost:5501']
-    cors_origin = origin if origin in allowed else 'https://abhinavpanwar.netlify.app'
-
     if request.method == 'OPTIONS':
         r = make_response()
-        r.headers['Access-Control-Allow-Origin'] = cors_origin
+        r.headers['Access-Control-Allow-Origin'] = '*'
         r.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         r.headers['Access-Control-Allow-Headers'] = 'Content-Type'
         return r
@@ -858,7 +854,7 @@ def dp_photo():
             logger.error(f"dp_photo GET error: {e}")
             photo = None
         r = make_response(jsonify({'photo': photo}))
-        r.headers['Access-Control-Allow-Origin'] = cors_origin
+        r.headers['Access-Control-Allow-Origin'] = '*'
         r.headers['Cache-Control'] = 'no-store'
         return r
     # POST
@@ -874,19 +870,15 @@ def dp_photo():
         return jsonify({'error': 'Invalid image data'}), 400
     config_col.update_one({'_id': 'dp_photo'}, {'$set': {'data': photo_data}}, upsert=True)
     r = make_response(jsonify({'status': 'updated'}))
-    r.headers['Access-Control-Allow-Origin'] = cors_origin
+    r.headers['Access-Control-Allow-Origin'] = '*'
     return r
 
 
 @app.route('/api/dp', methods=['GET', 'POST', 'OPTIONS'])
 def dp():
-    origin = request.headers.get('Origin', '')
-    allowed = ['https://abhinavpanwar.netlify.app', 'http://127.0.0.1:5501', 'http://localhost:5501']
-    cors_origin = origin if origin in allowed else 'https://abhinavpanwar.netlify.app'
-
     if request.method == 'OPTIONS':
         r = make_response()
-        r.headers['Access-Control-Allow-Origin'] = cors_origin
+        r.headers['Access-Control-Allow-Origin'] = '*'
         r.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         r.headers['Access-Control-Allow-Headers'] = 'Content-Type'
         return r
@@ -898,7 +890,7 @@ def dp():
             logger.error(f"dp GET error: {e}")
             visible = True
         r = make_response(jsonify({'visible': visible}))
-        r.headers['Access-Control-Allow-Origin'] = cors_origin
+        r.headers['Access-Control-Allow-Origin'] = '*'
         return r
     # POST
     if config_col is None:
@@ -911,7 +903,7 @@ def dp():
     visible = bool(data.get('visible', True))
     config_col.update_one({'_id': 'dp_visible'}, {'$set': {'visible': visible}}, upsert=True)
     r = make_response(jsonify({'visible': visible}))
-    r.headers['Access-Control-Allow-Origin'] = cors_origin
+    r.headers['Access-Control-Allow-Origin'] = '*'
     return r
 
 
