@@ -194,10 +194,13 @@ def end_session():
 
 @app.route('/api/active_users', methods=['GET', 'OPTIONS'])
 def active_users():
+    origin = request.headers.get('Origin', '')
     if request.method == 'OPTIONS':
         r = make_response()
-        r.headers['Access-Control-Allow-Origin'] = request.headers.get('Origin', '*')
+        r.headers['Access-Control-Allow-Origin'] = origin
         r.headers['Access-Control-Allow-Credentials'] = 'true'
+        r.headers['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
+        r.headers['Access-Control-Allow-Headers'] = 'Content-Type'
         return r
 
     device_id = request.cookies.get('device_id', str(uuid.uuid4()))
@@ -211,6 +214,8 @@ def active_users():
         'your_device_id': device_id,
         'last_active': active_sessions[device_id]['last_active'].isoformat()
     }))
+    response.headers['Access-Control-Allow-Origin'] = origin
+    response.headers['Access-Control-Allow-Credentials'] = 'true'
     if not request.cookies.get('device_id'):
         response.set_cookie('device_id', device_id, max_age=365*24*3600,
                             secure=True, httponly=True, samesite='None', path='/')
